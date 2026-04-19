@@ -1,7 +1,7 @@
 # Output
 *.csv
-!examples/**
 *.png
+!examples/**
 
 # Large AF3 data
 *.cif
