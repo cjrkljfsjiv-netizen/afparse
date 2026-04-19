@@ -1,0 +1,20 @@
+# Output
+*.csv
+!examples/**
+*.png
+
+# Large AF3 data
+*.cif
+*.pdb
+*_data.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
