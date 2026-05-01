@@ -97,8 +97,8 @@ This is the default output layout of AlphaFold3. No renaming needed.
 
 ## Roadmap
 
+- [x] Multi-chain PAE with chain boundary lines (red lines at chain boundaries)
 - [ ] AlphaFold2 / ColabFold format support
-- [ ] Multi-chain PAE with chain boundary lines
 - [ ] Batch pLDDT overlay (multiple proteins on one plot)
 - [ ] HTML report generation
 

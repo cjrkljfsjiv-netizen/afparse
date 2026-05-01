@@ -248,6 +248,29 @@ def cmd_plddt(args):
 # Subcommand: pae
 # ═══════════════════════════════════════════════════════════════════════
 
+def find_chain_boundaries(conf):
+    """
+    Detect chain boundaries from token_chain_ids in the confidences JSON.
+
+    Returns a list of token indices where one chain ends and the next begins,
+    suitable for drawing separator lines on PAE heatmaps.
+    """
+    chain_ids = conf.get("token_chain_ids", [])
+    if not chain_ids:
+        return [], []
+
+    boundaries = []
+    labels = []
+    prev = chain_ids[0]
+    labels.append(prev)
+    for i, cid in enumerate(chain_ids):
+        if cid != prev:
+            boundaries.append(i)
+            labels.append(cid)
+            prev = cid
+    return boundaries, labels
+
+
 def cmd_pae(args):
     """Plot the PAE heatmap for a single prediction."""
     conf = parse_confidences(args.dir)
@@ -264,6 +287,23 @@ def cmd_pae(args):
     ax.set_xlabel("Scored residue")
     ax.set_ylabel("Aligned residue")
     ax.set_title(f"Predicted Aligned Error: {protein_id}")
+
+    # Draw chain boundary lines for multi-chain complexes
+    boundaries, chain_labels = find_chain_boundaries(conf)
+    if boundaries:
+        for b in boundaries:
+            ax.axhline(b - 0.5, color="red", linewidth=1, alpha=0.7)
+            ax.axvline(b - 0.5, color="red", linewidth=1, alpha=0.7)
+        # Label chains along the top edge
+        starts = [0] + boundaries
+        ends = boundaries + [pae.shape[0]]
+        for label, s, e in zip(chain_labels, starts, ends):
+            mid = (s + e) / 2
+            ax.text(mid, -pae.shape[0] * 0.02, label,
+                    ha="center", va="bottom", fontsize=8, color="red",
+                    fontweight="bold")
+        print(f"Chains: {' | '.join(chain_labels)} "
+              f"(boundaries at tokens {boundaries})")
 
     cbar = fig.colorbar(im, ax=ax, shrink=0.8)
     cbar.set_label("Expected position error (A)")
